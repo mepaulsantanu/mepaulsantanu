@@ -1,7 +1,30 @@
-{"public_count": 6, "repos": [
- {"name": "pull-strategy", "description": "Multiplayer marketing-quiz tug of war for MBA students", "language": "TypeScript"},
- {"name": "class-notes-live", "description": "", "language": "JavaScript"},
- {"name": "mepaulsantanu.github.io", "description": "Santanu Paul · The Series — personal portfolio (all rights reserved)", "language": "HTML"},
- {"name": "funnel-dashboard", "description": "E-Commerce Funnel Performance Dashboard: load any dataset, auto-clean it, explore an interactive funnel", "language": "HTML"},
- {"name": "spin-it", "description": "", "language": "HTML"},
- {"name": "jarvis", "description": "J.A.R.V.I.S. voice assistant (fork of adewaskar/jarvis)", "language": "TypeScript"}]}
+{
+ "public_count": 5,
+ "repos": [
+  {
+   "name": "class-notes-live",
+   "description": "",
+   "language": "JavaScript"
+  },
+  {
+   "name": "funnel-dashboard",
+   "description": "E-Commerce Funnel Performance Dashboard: load any dataset, auto-clean it, explore an interactive funnel",
+   "language": "HTML"
+  },
+  {
+   "name": "iampaul",
+   "description": "Animated SVG cards for my GitHub profile",
+   "language": "Python"
+  },
+  {
+   "name": "jarvis",
+   "description": "J.A.R.V.I.S. voice assistant (fork of adewaskar/jarvis)",
+   "language": "TypeScript"
+  },
+  {
+   "name": "spin-it",
+   "description": "",
+   "language": "HTML"
+  }
+ ]
+}
