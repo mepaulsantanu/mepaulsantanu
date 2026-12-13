@@ -12,14 +12,14 @@
    "language": "HTML"
   },
   {
-   "name": "iampaul",
-   "description": "Animated SVG cards for my GitHub profile",
-   "language": "Python"
-  },
-  {
    "name": "jarvis",
    "description": "J.A.R.V.I.S. voice assistant (fork of adewaskar/jarvis)",
    "language": "TypeScript"
+  },
+  {
+   "name": "mepaulsantanu",
+   "description": "Animated SVG cards for my GitHub profile",
+   "language": "Python"
   },
   {
    "name": "spin-it",
