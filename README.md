@@ -1,4 +1,4 @@
-<a href="https://mepaulsantanu.github.io/"><img src="./cards/hero.svg?v=3" width="100%" alt="Santanu Paul: growth, creators, events, AI" /></a>
+<a href="https://mepaulsantanu.github.io/"><img src="./cards/banner.svg" width="100%" alt="Santanu Paul: growth, creators, events, AI" /></a>
 
 <img src="./cards/graph.svg" width="100%" alt="Contribution graph" />
 <img src="./cards/bars.svg" width="100%" alt="Contributions per week, streaks and busiest day" />

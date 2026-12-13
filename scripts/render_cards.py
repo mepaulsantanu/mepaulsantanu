@@ -413,7 +413,7 @@ def main():
     repos = json.loads((DATA / "repos.json").read_text())
     cfg = json.loads((DATA / "featured.json").read_text())
 
-    out = {"hero.svg": hero(s), "graph.svg": graph(days, s), "bars.svg": bars(days, s), "credits.svg": credits()}
+    out = {"banner.svg": hero(s), "graph.svg": graph(days, s), "bars.svg": bars(days, s), "credits.svg": credits()}
 
     t = cfg["tiles"]
     public = repos.get("public_count", 0)
