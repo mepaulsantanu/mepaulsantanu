@@ -1,0 +1,16 @@
+{
+  "tiles": [
+    {"label": "AI · BUILD", "unit": "public repos", "line": "Dashboards, AI tools and classroom games I build and ship.", "title": "Episode 01, AI and build: public repositories"},
+    {"label": "CREATORS", "number": 3, "suffix": "+", "unit": "years in influencer marketing", "line": "Creator campaigns, outreach and paid amplification.", "title": "Episode 02, creators: 3+ years in influencer marketing"},
+    {"label": "EVENTS", "number": 150, "suffix": "+", "unit": "speakers at IGDC 2026", "line": "Speaker operations, including 50+ international guests.", "title": "Episode 03, events: 150+ speakers managed at IGDC 2026"}
+  ],
+  "featured": [
+    {"name": "pull-strategy", "title": "Pull Strategy", "tag": "NEW EPISODE", "cta": "PLAY", "bar": 0.35, "language": "TypeScript"},
+    {"name": "funnel-dashboard", "title": "Funnel Dashboard", "tag": "DATA", "cta": "OPEN LIVE", "bar": 0.8, "language": "HTML",
+     "description": "Load any e-commerce dataset, clean it automatically and explore an interactive funnel."},
+    {"name": "class-notes-live", "title": "Class Notes Live", "tag": "AI", "cta": "OPEN REPO", "bar": 0.6, "language": "JavaScript",
+     "description": "MBA lecture recordings turned into exam-ready class notes, published as a live site."},
+    {"name": "mepaulsantanu.github.io", "title": "The Series", "tag": "PORTFOLIO", "cta": "WATCH", "bar": 0.95, "language": "HTML",
+     "description": "My portfolio, built as a streaming show: experience, AI products, events and impact."}
+  ]
+}
