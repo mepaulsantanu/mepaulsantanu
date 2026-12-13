@@ -217,10 +217,9 @@ def hero(s):
     body.append(f'<text x="{x}" y="338" font-family="Space Mono" font-size="15" letter-spacing="2.4" fill="{MUTED}" {anim("fade", .6, .7)}>GROWTH · CREATORS · EVENTS · AI</text>')
     body.append(f'<rect x="{x}" y="356" width="300" height="3" rx="1.5" fill="url(#hot)" style="transform-origin:{x}px 357px;animation-name:growx;animation-duration:.9s;animation-delay:.8s" class="a"/>')
 
-    lines = [("NOW", "MBA Marketing · CHRIST University, Bengaluru"),
-             ("ALSO", "Ping Me Entertainment · building Placeo")]
+    lines = [("NOW", "MBA Marketing · CHRIST University, Bengaluru")]
     for j, (k, v) in enumerate(lines):
-        yy = 392 + j * 26
+        yy = 402 + j * 26
         body.append(f'<g {anim("rise", .6, .95 + j * .12, "fb")}>')
         if j == 0:
             body.append(f'<circle cx="{x + 5}" cy="{yy - 5}" r="5" fill="{HOT}" class="a fb" style="transform-origin:center;animation-name:pulse;animation-duration:1.6s;animation-iteration-count:infinite;animation-delay:1.5s"/>')
