@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render the animated SVG cards for the mepaulsantanu profile README.
 
-Reads data/contributions.json, data/repos.json and data/portrait.json,
+Reads data/contributions.json, data/repos.json, data/featured.json and
+assets/portrait.jpg,
 writes every card into cards/.
 
 STATIC=1 python scripts/render_cards.py  -> final frame only (for screenshots)
@@ -175,58 +176,21 @@ def stats(days):
 
 
 # ---------------------------------------------------------------- hero
-# level 0-9 -> glyph. Dark hair and suit get dense glyphs (drawn red) so the
-# silhouette reads on a black card; skin and shirt go brighter = denser.
-GLYPH = "@%#-=+*#%@"
-
-
-def portrait_rows():
-    p = json.loads((DATA / "portrait.json").read_text())
-    rows = p["rows"]
-    h, w = len(rows), len(rows[0])
-    bg = [[False] * w for _ in range(h)]
-    stack = [(y, x) for y in range(h) for x in (0, w - 1)] + [(0, x) for x in range(w)]
-    while stack:  # flood-fill the light studio background from the edges
-        y, x = stack.pop()
-        if 0 <= y < h and 0 <= x < w and not bg[y][x] and 7 <= rows[y][x] <= 8:
-            bg[y][x] = True
-            stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
-    out = []
-    for y in range(h):
-        line = []
-        for x in range(w):
-            v = rows[y][x]
-            line.append((" ", -1) if bg[y][x] else (GLYPH[v], v))
-        while line and line[-1][0] == " ":
-            line.pop()
-        out.append(line)
-    return out
-
-
-def tone(v):
-    # dark hair and suit in deep red, skin in grey, highlights in white
-    return None if v < 0 else ("#5e0f19", "#8f1626", "#b51c2c")[v] if v <= 2 else "#6b6f78" if v <= 4 else MUTED if v <= 6 else TEXT
-
-
-def portrait_text(line):
-    spans, cur, buf = [], None, ""
-    for ch, v in line:
-        c = tone(v) if ch != " " else cur
-        if c != cur and buf:
-            spans.append((cur, buf)); buf = ""
-        cur = c; buf += ch
-    if buf:
-        spans.append((cur, buf))
-    return "".join(f'<tspan fill="{c or MUTED}">{escape(t)}</tspan>' for c, t in spans)
+def portrait_uri():
+    b64 = base64.b64encode((ROOT / "assets" / "portrait.jpg").read_bytes()).decode()
+    return f"data:image/jpeg;base64,{b64}"
 
 
 def hero(s):
-    W, H = 1000, 470
+    W, H = 1000, 450
+    PX, PS = 520, 480  # portrait x and size (square, right side)
     body = [f'<defs>'
-            f'<radialGradient id="glow" cx="78%" cy="40%" r="60%"><stop offset="0" stop-color="{HOT}" stop-opacity=".22"/>'
-            f'<stop offset="1" stop-color="{HOT}" stop-opacity="0"/></radialGradient>'
-            f'<linearGradient id="fadeb" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="{BG}" stop-opacity="0"/>'
+            f'<linearGradient id="fadel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{BG}"/>'
+            f'<stop offset=".38" stop-color="{BG}" stop-opacity="0"/></linearGradient>'
+            f'<linearGradient id="fadeb" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="{BG}" stop-opacity="0"/>'
             f'<stop offset="1" stop-color="{BG}"/></linearGradient>'
+            f'<linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{HOT}" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="{HOT}" stop-opacity=".55"/><stop offset="1" stop-color="{HOT}" stop-opacity="0"/></linearGradient>'
             f'<linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0">'
             f'<stop offset="0" stop-color="{HOT}"/><stop offset=".42" stop-color="{HOT2}"/>'
             f'<stop offset=".5" stop-color="#ffd2c4"/><stop offset=".58" stop-color="{HOT2}"/><stop offset="1" stop-color="{HOT}"/>'
@@ -235,31 +199,28 @@ def hero(s):
                'keyTimes="0;.45;1" dur="4.5s" begin="1.6s" repeatCount="indefinite"/>')
             + '</linearGradient>'
             f'<linearGradient id="hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{HOT}"/><stop offset="1" stop-color="{HOT2}"/></linearGradient>'
-            f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="18"/></clipPath></defs>',
-            f'<g clip-path="url(#clip)"><rect width="{W}" height="{H}" fill="{BG}"/>'
-            f'<rect width="{W}" height="{H}" fill="url(#glow)"/>']
+            f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+            f'<clipPath id="pc"><rect x="{PX}" y="0" width="{PS}" height="{H}"/></clipPath></defs>',
+            f'<g clip-path="url(#clip)"><rect width="{W}" height="{H}" fill="{BG}"/>']
 
-    # portrait, printed row by row
-    rows = portrait_rows()
-    fs, lh, px, py = 8.9, 10.2, 548, 34
-    body.append(f'<g font-family="Space Mono" font-size="{fs}" xml:space="preserve">')
-    for i, r in enumerate(rows):
-        body.append(f'<text x="{px}" y="{py + i * lh:.1f}" {anim("fade", .25, .25 + i * .035)}>{portrait_text(r)}</text>')
-    body.append("</g>")
-    body.append(f'<rect x="{px - 10}" y="0" width="{W - px + 10}" height="{H}" fill="url(#fadeb)"/>')
+    # portrait: fades in while easing out of a slight zoom, then a red scanline sweeps it
+    body.append(f'<g clip-path="url(#pc)"><g class="a" style="transform-origin:{PX + PS / 2}px {PS / 2}px;animation-name:zoomin;animation-duration:1.6s;animation-delay:.1s">'
+                f'<image href="{portrait_uri()}" x="{PX}" y="{(H - PS) / 2:.0f}" width="{PS}" height="{PS}" preserveAspectRatio="xMidYMid slice"/></g></g>')
+    body.append(f'<rect x="{PX}" y="0" width="{PS}" height="{H}" fill="url(#fadel)"/>'
+                f'<rect x="{PX}" y="0" width="{PS}" height="{H}" fill="url(#fadeb)"/>')
+    body.append(f'<rect class="a motion" x="{PX + 60}" y="-40" width="{PS - 60}" height="40" fill="url(#scan)" '
+                f'style="animation-name:scan;animation-duration:5s;animation-iteration-count:infinite;animation-delay:1.8s;animation-timing-function:linear"/>')
 
     x = 56
-    body.append(f'<g {anim("fade", .6, .05)}><polygon points="{x},62 {x + 11},68.5 {x},75" fill="{HOT}"/>'
-                f'<text x="{x + 20}" y="74" font-family="Space Mono" font-weight="700" font-size="13" letter-spacing="3.2" fill="{HOT}">A SANTANU PAUL ORIGINAL</text></g>')
-    body.append(f'<text x="{x - 4}" y="206" font-family="Anton" font-size="124" letter-spacing="1" fill="{TEXT}" {anim("rise", .8, .15, "fb")}>SANTANU</text>')
-    body.append(f'<text x="{x - 4}" y="330" font-family="Anton" font-size="124" letter-spacing="1" fill="url(#shine)" {anim("rise", .8, .35, "fb")}>PAUL</text>')
-    body.append(f'<text x="{x}" y="374" font-family="Space Mono" font-size="15" letter-spacing="2.4" fill="{MUTED}" {anim("fade", .6, .7)}>GROWTH · CREATORS · EVENTS · AI</text>')
-    body.append(f'<rect x="{x}" y="392" width="300" height="3" rx="1.5" fill="url(#hot)" style="transform-origin:{x}px 393px;animation-name:growx;animation-duration:.9s;animation-delay:.8s" class="a"/>')
+    body.append(f'<text x="{x - 4}" y="168" font-family="Anton" font-size="124" letter-spacing="1" fill="{TEXT}" {anim("rise", .8, .15, "fb")}>SANTANU</text>')
+    body.append(f'<text x="{x - 4}" y="292" font-family="Anton" font-size="124" letter-spacing="1" fill="url(#shine)" {anim("rise", .8, .35, "fb")}>PAUL</text>')
+    body.append(f'<text x="{x}" y="338" font-family="Space Mono" font-size="15" letter-spacing="2.4" fill="{MUTED}" {anim("fade", .6, .7)}>GROWTH · CREATORS · EVENTS · AI</text>')
+    body.append(f'<rect x="{x}" y="356" width="300" height="3" rx="1.5" fill="url(#hot)" style="transform-origin:{x}px 357px;animation-name:growx;animation-duration:.9s;animation-delay:.8s" class="a"/>')
 
     lines = [("NOW", "MBA Marketing · CHRIST University, Bengaluru"),
              ("ALSO", "Ping Me Entertainment · building Placeo")]
     for j, (k, v) in enumerate(lines):
-        yy = 424 + j * 26
+        yy = 392 + j * 26
         body.append(f'<g {anim("rise", .6, .95 + j * .12, "fb")}>')
         if j == 0:
             body.append(f'<circle cx="{x + 5}" cy="{yy - 5}" r="5" fill="{HOT}" class="a fb" style="transform-origin:center;animation-name:pulse;animation-duration:1.6s;animation-iteration-count:infinite;animation-delay:1.5s"/>')
@@ -269,6 +230,8 @@ def hero(s):
                     f'<text x="{x + 66}" y="{yy}" font-family="Inter" font-size="15" fill="{MUTED}">{escape(v)}</text></g>')
     body.append(f'</g><rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{LINE}"/>')
     return svg(W, H, "".join(body), ["Anton", "Space Mono", "Space Mono Bold", "Inter"],
+               extra_css="@keyframes zoomin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}"
+                         f"@keyframes scan{{0%{{transform:translateY(0)}}60%,100%{{transform:translateY({H + 40}px)}}}}",
                title="Santanu Paul: growth, creators, events, AI")
 
 

@@ -3,9 +3,7 @@
 
 - data/contributions.json : last year of the public contribution calendar
 - data/repos.json         : public repos (count, description, language)
-- data/portrait.json      : only when REFRESH_PORTRAIT=1, rebuilt from the avatar
 """
-import io
 import json
 import os
 import re
@@ -73,18 +71,6 @@ def repos():
     print(f"repos: {len(public)} public")
 
 
-def portrait():
-    from PIL import Image
-    info = json.loads(get(f"https://api.github.com/users/{USER}", api=True))
-    im = Image.open(io.BytesIO(get(info["avatar_url"] + "&s=460"))).convert("L").resize((72, 40), Image.BOX)
-    px = list(im.getdata())
-    rows = [[min(9, px[y * 72 + x] * 10 // 256) for x in range(72)] for y in range(40)]
-    (DATA / "portrait.json").write_text(json.dumps({"cols": 72, "rows": rows}))
-    print("portrait refreshed")
-
-
 if __name__ == "__main__":
     contributions()
     repos()
-    if os.environ.get("REFRESH_PORTRAIT") == "1":
-        portrait()
